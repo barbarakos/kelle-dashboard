@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelle Skin — Lander Performance · May 21–Jun 18 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --surface: #ffffff;
+      --surface-2: #f4f2ee;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.14);
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --hint: #9a9a9a;
+      --purple: #8c7aae;
+      --sage: #8f9779;
+      --red: #d96060;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--purple);
+      flex-shrink: 0;
+    }
+
+    .brand-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--purple);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-meta {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      text-align: right;
+      align-self: flex-start;
+    }
+
+    .header-meta p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* KPI STRIP */
+    .kpi-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      flex: 1;
+      min-width: 105px;
+    }
+
+    .kpi-card .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .kpi-card .value {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hint);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    /* LANDER CARDS */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .lander-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .card-path {
+      font-size: 11px;
+      color: var(--hint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-strong { background: #edf5f0; color: #2d6a4a; }
+    .badge-warn   { background: #fdf3e8; color: #7a4f10; }
+    .badge-crit   { background: #fdf0f0; color: #a32b2b; }
+
+    .cvr-section { margin-bottom: 16px; }
+
+    .cvr-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .cvr-label { font-size: 11px; color: var(--muted); }
+
+    .cvr-value { font-size: 20px; font-weight: 500; }
+
+    .cvr-bar-bg {
+      background: var(--surface-2);
+      border-radius: 4px;
+      height: 5px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .cvr-bar-fill { height: 100%; }
+
+    .cvr-benchmark { font-size: 10px; color: var(--hint); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .metric-cell {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .m-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .m-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .engagement-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 2px;
+    }
+
+    .eng-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .eng-value { font-size: 13px; font-weight: 500; }
+
+    /* CHARTS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .chart-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* INSIGHTS */
+    .insights-section {
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .insights-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .insights-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--purple);
+      flex-shrink: 0;
+    }
+
+    .insights-header p {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .i-title {
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .i-body {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* BENCHMARK */
+    .benchmark-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .benchmark-inner {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .benchmark-text {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .benchmark-text p:first-child {
+      font-size: 12px;
+      color: var(--hint);
+      margin-bottom: 6px;
+    }
+
+    .benchmark-text p:last-child {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .benchmark-kpis {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .container { padding: 24px 16px; }
+      h1 { font-size: 19px; }
+      .header-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="brand-row">
+        <div class="brand-dot"></div>
+        <span class="brand-label">Kelle Skin</span>
+      </div>
+      <h1>Lander performance report</h1>
+      <p class="subtitle">May 21 – Jun 18, 2026 · GA4 landing page report · paid traffic</p>
+    </div>
+    <div class="header-meta">
+      <p>3 landers tracked</p>
+      <p>Cyperus Rotundus Serum</p>
+      <p>Report generated Jun 18, 2026</p>
+    </div>
+  </header>
+
+  <!-- STORE KPIs -->
+  <div class="kpi-strip">
+    <div class="kpi-card"><p class="label">Total sessions</p><p class="value">168,355</p></div>
+    <div class="kpi-card"><p class="label">Total revenue</p><p class="value">$197,305</p></div>
+    <div class="kpi-card"><p class="label">Purchases</p><p class="value">3,040</p></div>
+    <div class="kpi-card"><p class="label">Store CVR</p><p class="value">1.80%</p></div>
+    <div class="kpi-card"><p class="label">Store AOV</p><p class="value">$64.90</p></div>
+  </div>
+
+  <!-- LANDER CARDS -->
+  <p class="section-label">Lander comparison</p>
+  <div class="cards-grid">
+
+    <!-- Quiz -->
+    <div class="lander-card" style="border-top: 3px solid #8c7aae;">
+      <div class="card-header">
+        <div>
+          <p class="card-title">Quiz</p>
+          <p class="card-path">/pages/quiz</p>
+        </div>
+        <span class="badge badge-strong">Strong</span>
+      </div>
+      <div class="cvr-section">
+        <div class="cvr-header">
+          <span class="cvr-label">CVR</span>
+          <span class="cvr-value" style="color:#8c7aae;">1.92%</span>
+        </div>
+        <div class="cvr-bar-bg">
+          <div class="cvr-bar-fill" style="width:96%; background:#8c7aae;"></div>
+        </div>
+        <p class="cvr-benchmark">96% of 2% benchmark</p>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-cell"><p class="m-label">Sessions</p><p class="m-value">68,451</p></div>
+        <div class="metric-cell"><p class="m-label">AOV</p><p class="m-value">$62.54</p></div>
+        <div class="metric-cell"><p class="m-label">Revenue</p><p class="m-value">$82,112</p></div>
+        <div class="metric-cell"><p class="m-label">Rev / session</p><p class="m-value">$1.20</p></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-cell"><p class="m-label">Purchases</p><p class="m-value">1,313</p></div>
+        <div class="metric-cell"><p class="m-label">Traffic share</p><p class="m-value">49.6%</p></div>
+      </div>
+      <div class="engagement-row">
+        <span class="eng-label">Avg engagement time</span>
+        <span class="eng-value" style="color:#2d6a4a;">1m 04s</span>
+      </div>
+    </div>
+
+    <!-- 10 Reasons -->
+    <div class="lander-card" style="border-top: 3px solid #8f9779;">
+      <div class="card-header">
+        <div>
+          <p class="card-title">10 Reasons</p>
+          <p class="card-path">/pages/10reasonswhy</p>
+        </div>
+        <span class="badge badge-strong">Good</span>
+      </div>
+      <div class="cvr-section">
+        <div class="cvr-header">
+          <span class="cvr-label">CVR</span>
+          <span class="cvr-value" style="color:#8f9779;">1.39%</span>
+
+        </div>
+        <div class="cvr-bar-bg">
+          <div class="cvr-bar-fill" style="width:70%; background:#8f9779;"></div>
+        </div>
+        <p class="cvr-benchmark">70% of 2% benchmark</p>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-cell"><p class="m-label">Sessions</p><p class="m-value">38,374</p></div>
+        <div class="metric-cell"><p class="m-label">AOV</p><p class="m-value">$67.24</p></div>
+        <div class="metric-cell"><p class="m-label">Revenue</p><p class="m-value">$35,976</p></div>
+        <div class="metric-cell"><p class="m-label">Rev / session</p><p class="m-value">$0.94</p></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-cell"><p class="m-label">Purchases</p><p class="m-value">535</p></div>
+        <div class="metric-cell"><p class="m-label">Traffic share</p><p class="m-value">27.8%</p></div>
+      </div>
+      <div class="engagement-row">
+        <span class="eng-label">Avg engagement time</span>
+        <span class="eng-value" style="color:#6b6b6b;">11s</span>
+      </div>
+    </div>
+
+    <!-- Sharon Davis -->
+    <div class="lander-card" style="border-top: 3px solid #d96060;">
+      <div class="card-header">
+        <div>
+          <p class="card-title">Sharon Davis</p>
+          <p class="card-path">/pages/why-i-stopped-recommending-waxing</p>
+        </div>
+        <span class="badge badge-crit">Critical</span>
+      </div>
+      <div class="cvr-section">
+        <div class="cvr-header">
+          <span class="cvr-label">CVR</span>
+          <span class="cvr-value" style="color:#d96060;">0.15%</span>
+        </div>
+        <div class="cvr-bar-bg">
+          <div class="cvr-bar-fill" style="width:8%; background:#d96060;"></div>
+        </div>
+        <p class="cvr-benchmark">8% of 2% benchmark</p>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-cell"><p class="m-label">Sessions</p><p class="m-value">31,172</p></div>
+        <div class="metric-cell"><p class="m-label">AOV</p><p class="m-value">$66.90</p></div>
+        <div class="metric-cell"><p class="m-label">Revenue</p><p class="m-value">$3,077</p></div>
+        <div class="metric-cell"><p class="m-label">Rev / session</p><p class="m-value">$0.10</p></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-cell"><p class="m-label">Purchases</p><p class="m-value">46</p></div>
+        <div class="metric-cell"><p class="m-label">Traffic share</p><p class="m-value">22.6%</p></div>
+      </div>
+      <div class="engagement-row">
+        <span class="eng-label">Avg engagement time</span>
+        <span class="eng-value" style="color:#a32b2b;">3s — critical</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <p class="chart-title">Traffic share vs revenue share</p>
+      <p class="chart-subtitle">Is each lander earning its traffic allocation?</p>
+      <div class="chart-legend">
+        <span><i class="legend-swatch" style="background:rgba(140,122,174,0.3);"></i>Traffic %</span>
+        <span><i class="legend-swatch" style="background:#8c7aae;"></i>Revenue %</span>
+      </div>
+      <div style="position:relative; width:100%; height:210px;">
+        <canvas id="effChart" role="img"
+          aria-label="Quiz: 49.6% traffic, 67.8% revenue. 10 Reasons: 27.8% traffic, 29.7% revenue. Sharon Davis: 22.6% traffic, 2.5% revenue.">
+          Traffic vs revenue share per lander.
+        </canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <p class="chart-title">Revenue per session</p>
+      <p class="chart-subtitle">Value of each visitor by lander</p>
+      <div class="chart-legend">
+        <span><i class="legend-swatch" style="background:#8c7aae;"></i>Quiz</span>
+        <span><i class="legend-swatch" style="background:#8f9779;"></i>10 Reasons</span>
+        <span><i class="legend-swatch" style="background:#d96060;"></i>Sharon Davis</span>
+      </div>
+      <div style="position:relative; width:100%; height:210px;">
+        <canvas id="rpsChart" role="img"
+          aria-label="Quiz $1.20, 10 Reasons $0.94, Sharon Davis $0.10 per session.">
+          Revenue per session by lander.
+        </canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- KEY INSIGHTS -->
+  <div class="insights-section">
+    <div class="insights-header">
+      <svg class="insights-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6L15 17H9l-.7-2C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7z"/>
+        <path d="M9 21h6"/>
+        <path d="M10 17v4"/>
+        <path d="M14 17v4"/>
+      </svg>
+      <p>Key insights</p>
+    </div>
+    <div class="insights-grid">
+      <div class="insight-card" style="border-left: 3px solid #8c7aae;">
+        <p class="i-title">Quiz carries the store</p>
+        <p class="i-body">49.6% of lander traffic generates 67.8% of lander revenue. At $1.20 per session it is the only lander running efficiently. Priority: scale spend here.</p>
+      </div>
+      <div class="insight-card" style="border-left: 3px solid #8f9779;">
+        <p class="i-title">10 Reasons holds its own</p>
+        <p class="i-body">1.39% CVR is solid for a static long-form advertorial. Unlike the quiz, this is a read — people either engage or they don't, and lower dwell time is expected for the format. Monitor CVR over time as traffic scales.</p>
+      </div>
+      <div class="insight-card" style="border-left: 3px solid #d96060;">
+        <p class="i-title">Sharon Davis: pause or rebuild</p>
+        <p class="i-body">3s engagement, 0.15% CVR, $0.10 per session. 22.6% of lander traffic is generating 2.5% of lander revenue. Audit the traffic source — this is likely a targeting or traffic quality issue, not the page itself.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT PAGE BENCHMARK -->
+  <div class="benchmark-section">
+    <p class="section-label" style="margin-bottom:14px;">Product page benchmark — direct landing</p>
+    <div class="benchmark-inner">
+      <div class="benchmark-text">
+        <p>/products/cyperus-rotundus-serum</p>
+        <p>Users landing directly on the product page convert at <strong>5.19% CVR</strong> and generate <strong>$3.45 per session</strong> — nearly 3× the best lander. This reflects high-intent traffic that bypasses the lander funnel entirely. Use it as the ceiling to benchmark lander improvements against.</p>
+      </div>
+      <div class="benchmark-kpis">
+        <div class="kpi-card" style="min-width:88px;"><p class="label">Sessions</p><p class="value">17,087</p></div>
+        <div class="kpi-card" style="min-width:88px;"><p class="label">CVR</p><p class="value" style="color:#2d6a4a;">5.19%</p></div>
+        <div class="kpi-card" style="min-width:88px;"><p class="label">AOV</p><p class="value">$66.31</p></div>
+        <div class="kpi-card" style="min-width:88px;"><p class="label">Rev / session</p><p class="value" style="color:#2d6a4a;">$3.45</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Kelle Skin · Lander Performance Report · May 21–Jun 18, 2026 · Source: Google Analytics 4</p>
+  </footer>
+
+</div>
+
+<script>
+  Chart.defaults.font.family = "'Inter', sans-serif";
+
+  new Chart(document.getElementById('effChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Quiz', '10 Reasons', 'Sharon Davis'],
+      datasets: [
+        {
+          label: 'Traffic %',
+          data: [49.6, 27.8, 22.6],
+          backgroundColor: 'rgba(140,122,174,0.28)',
+          borderRadius: 4,
+          borderSkipped: false
+        },
+        {
+          label: 'Revenue %',
+          data: [67.8, 29.7, 2.5],
+          backgroundColor: ['#8c7aae', '#8f9779', '#d96060'],
+          borderRadius: 4,
+          borderSkipped: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': ' + ctx.raw + '%'
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 12 }, color: '#888' },
+          border: { display: false }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            font: { size: 11 },
+            color: '#888',
+            callback: v => v + '%',
+            maxTicksLimit: 6
+          },
+          border: { display: false }
+        }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('rpsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Quiz', '10 Reasons', 'Sharon Davis'],
+      datasets: [{
+        data: [1.20, 0.94, 0.10],
+        backgroundColor: ['#8c7aae', '#8f9779', '#d96060'],
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => '$' + ctx.raw.toFixed(2) + ' per session'
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 12 }, color: '#888' },
+          border: { display: false }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            font: { size: 11 },
+            color: '#888',
+            callback: v => '$' + v,
+            maxTicksLimit: 5
+          },
+          border: { display: false }
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
